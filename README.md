@@ -4,7 +4,16 @@
 
 **▶ 在线体验：https://zkx0529.github.io/ielts-typing-local/**（点开就能练，手机也能用）
 
-单文件 IELTS 打字练习工具：也可以下载后双击 `index.html` 在浏览器（推荐 Edge / Chrome）中使用，无需安装、无需服务器。注意在线版与本地版的练习记录、设置分别保存在各自的浏览器存储里，互不同步。
+**💻 Windows 软件版：[到 Releases 页面下载 `.exe` 安装包](https://github.com/zkx0529/ielts-typing-local/releases/latest)**，装好后双击图标就能用，不用打开浏览器。
+
+单文件 IELTS 打字练习工具，有三种用法：在线版（点开链接）、Windows 软件版（下载安装包），或下载后双击 `index.html` 在浏览器（推荐 Edge / Chrome）中使用，无需服务器。注意三种用法的练习记录、设置分别保存在各自的存储里，互不同步。
+
+## Windows 软件版
+
+- 下载：[最新版安装包](https://github.com/zkx0529/ielts-typing-local/releases/latest)（文件名形如 `IELTS.Typing.Practice_1.0.0_x64-setup.exe`），双击安装即可，装在当前用户目录下，不需要管理员权限。
+- 首次运行如果弹出「Windows 已保护你的电脑」，点「更多信息」→「仍要运行」。安装包未做代码签名，这是个人开源项目的常见提示。
+- 软件版用 Tauri 打包，基于系统自带的 WebView2，体积小、启动快；Win10 / Win11 一般无需额外安装组件，缺失时安装程序会自动下载。
+- 软件版的练习记录、自定义文本和 DeepSeek API Key 保存在软件自己的数据目录里，与在线版、本地双击版互不同步；换用法前可用日志的 JSON 导出 / 导入迁移练习记录。
 
 ## 功能
 
@@ -33,5 +42,17 @@ python -m http.server 8765
 
 ## 文件
 
-- `index.html` —— 全部程序（题库、逻辑、样式都在这一个文件里）
+- `index.html` —— 全部程序（题库、逻辑、样式都在这一个文件里），在线版与软件版共用这一份
+- `src-tauri/` —— Windows 软件版的 Tauri 外壳；`.github/workflows/release.yml` —— 自动构建安装包并发布到 Releases
 - `README.txt` —— 原始使用说明
+
+## 自己构建软件版
+
+需要 Node.js 和 Rust。在仓库根目录运行：
+
+```powershell
+npm ci
+npm run build
+```
+
+安装包生成在 `src-tauri/target/release/bundle/nsis/`。发布新版本时，同步改 `package.json`、`src-tauri/Cargo.toml`、`src-tauri/tauri.conf.json` 里的版本号，再推送 `v*` 标签（或在 Actions 页面手动运行 Release 工作流），安装包会自动发布到 Releases。

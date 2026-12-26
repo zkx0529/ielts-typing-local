@@ -8,7 +8,7 @@
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
   <rect x="116" y="140" width="280" height="280" rx="56" fill="#4527c4"/>
   <rect x="116" y="116" width="280" height="280" rx="56" fill="#ffffff"/>
-  <text x="228" y="332" font-family="Arial, Helvetica, sans-serif" font-size="190" font-weight="700" fill="#5b3df0" text-anchor="middle">A</text>
+  <path fill="#5b3df0" fill-rule="evenodd" d="M163 332 L214 195 L242 195 L293 332 L258 332 L248 302 L208 302 L198 332 Z M228 238 L241 276 L215 276 Z"/>
   <rect x="312" y="318" width="64" height="22" rx="11" fill="#d81b60"/>
   <circle cx="176" cy="452" r="14" fill="#ffffff" opacity="0.55"/>
   <circle cx="256" cy="452" r="14" fill="#ffffff" opacity="0.8"/>

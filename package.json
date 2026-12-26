@@ -1,0 +1,16 @@
+{
+  "description": "IELTS typing practice (single-file web app with a Tauri Windows shell)",
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  },
+  "name": "ielts-typing-local",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/prepare-dist.mjs && tauri icon favicon.svg && tauri build --bundles nsis",
+    "dev": "node scripts/prepare-dist.mjs && tauri dev",
+    "icons": "tauri icon favicon.svg",
+    "prepare-dist": "node scripts/prepare-dist.mjs",
+    "tauri": "tauri"
+  },
+  "version": "1.0.0"
+}

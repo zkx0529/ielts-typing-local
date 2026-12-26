@@ -1,3 +1,5 @@
+<p align="center"><img src="favicon.svg" width="96" height="96" alt="雅思打字练习图标"></p>
+
 # 雅思打字练习（本地版）
 
 **▶ 在线体验：https://zkx0529.github.io/ielts-typing-local/**（点开就能练，手机也能用）

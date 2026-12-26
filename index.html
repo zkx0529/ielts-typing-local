@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雅思打字练习（本地版）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; background: #f3f1fb; color: #2b2b3a; padding: 20px 16px 60px; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  header h1 { font-size: 24px; color: #5b3df0; }
+  header .sub { font-size: 13px; color: #888; margin-top: 2px; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(91,61,240,.08); padding: 18px 20px; margin-bottom: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+  .stat { background: #fff; border-radius: 16px; box-shadow: 0 2px 12px rgba(91,61,240,.08); padding: 14px 16px; text-align: center; }
+  .stat .label { font-size: 12px; color: #999; margin-bottom: 4px; }
+  .stat .value { font-size: 28px; font-weight: 700; color: #5b3df0; }
+  .stat .value small { font-size: 13px; color: #aaa; font-weight: 400; }
+  .progress-row { display: flex; align-items: center; gap: 14px; }
+  .progress-bar { flex: 1; height: 10px; background: #ece8fb; border-radius: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #7b5cff, #5b3df0); border-radius: 6px; transition: width .2s; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab { border: 1px solid #d9d2f7; background: #fff; color: #5b3df0; padding: 7px 16px; border-radius: 999px; cursor: pointer; font-size: 14px; }
+  .tab.active { background: #5b3df0; color: #fff; border-color: #5b3df0; }
+  .grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .grid button { border: 1px solid #e3def8; background: #faf9ff; border-radius: 10px; padding: 9px 13px; cursor: pointer; font-size: 13px; color: #444; max-width: 100%; }
+  .grid button:hover { border-color: #5b3df0; }
+  .grid button.active { background: #efeaff; border-color: #5b3df0; color: #5b3df0; font-weight: 600; }
+  .grid .del { color: #d33; margin-left: 6px; font-weight: 700; }
+  .article-title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+  .article-title span { color: #999; font-weight: 400; font-size: 13px; margin-left: 8px; }
+  #typing-box { font-family: Georgia, "Times New Roman", serif; font-size: 21px; line-height: 1.75; letter-spacing: .2px; outline: none; cursor: text; word-break: break-word; }
+  #typing-box .ch { color: #b9b9c9; border-radius: 3px; }
+  #typing-box .ch.current { background: #ffe58a; color: #333; }
+  #typing-box .ch.correct { color: #1da35c; }
+  #typing-box .ch.wrong { color: #fff; background: #e5484d; }
+  #typing-box .ch.wrong-space { background: #e5484d; }
+  .hint { font-size: 12px; color: #aaa; margin-top: 10px; }
+  .actions { display: flex; gap: 12px; justify-content: center; margin-top: 4px; flex-wrap: wrap; }
+  .btn { border: none; border-radius: 999px; padding: 11px 30px; font-size: 15px; cursor: pointer; }
+  .btn-primary { background: #5b3df0; color: #fff; }
+  .btn-primary:hover { background: #4a2fd6; }
+  .btn-ghost { background: #fff; color: #5b3df0; border: 1px solid #c9bffb; }
+  .btn-ghost:hover { background: #f4f0ff; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-sm { padding: 7px 18px; font-size: 13px; }
+  h2.sec { font-size: 17px; color: #5b3df0; margin-bottom: 12px; }
+  .review-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .review-stats .stat { box-shadow: none; background: #faf9ff; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 16px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #eee; }
+  th { color: #888; font-weight: 600; font-size: 12px; }
+  .kb { margin: 8px 0 4px; }
+  .kb-row { display: flex; gap: 5px; justify-content: center; margin-bottom: 5px; }
+  .key { width: 42px; height: 42px; border-radius: 8px; background: #f4f4f8; display: flex; align-items: center; justify-content: center; font-size: 14px; text-transform: uppercase; color: #555; position: relative; }
+  .key .cnt { position: absolute; top: 2px; right: 5px; font-size: 10px; color: #c2185b; font-weight: 700; }
+  .key.wide { width: 64px; }
+  .legend { font-size: 12px; color: #999; text-align: center; margin-bottom: 14px; }
+  .bars { margin-bottom: 14px; }
+  .analysis-note { font-size: 12px; color: #999; margin: -6px 0 12px; }
+  .summary-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+  .summary-card { background: #fff5f7; border: 1px solid #ffd6e0; border-radius: 12px; padding: 12px 14px; text-align: center; }
+  .summary-card .label { font-size: 12px; color: #999; margin-bottom: 4px; }
+  .summary-card .value { font-size: 19px; font-weight: 700; color: #d81b60; }
+  .summary-card .detail { font-size: 12px; color: #888; margin-top: 2px; }
+  .analysis-group { border: 1px solid #eeeafc; border-radius: 12px; padding: 12px 14px 6px; margin-bottom: 12px; }
+  .group-title { font-size: 14px; font-weight: 700; color: #333; margin-bottom: 10px; }
+  .group-title span { font-size: 12px; font-weight: 400; color: #999; margin-left: 6px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; font-size: 13px; margin-bottom: 7px; }
+  .bar-row .name { width: 185px; text-align: right; color: #555; flex-shrink: 0; }
+  .bar-row .name .keys { display: block; font-size: 11px; color: #aaa; letter-spacing: 1px; }
+  .bar-row.worst .name { color: #d81b60; font-weight: 700; }
+  .bar-track { flex: 1; height: 14px; background: #f0edfb; border-radius: 7px; overflow: hidden; }
+  .bar-fill { height: 100%; background: #7b5cff; border-radius: 7px; min-width: 0; }
+  .bar-fill.worst { background: #e5484d; }
+  .bar-row .num { width: 118px; color: #888; flex-shrink: 0; }
+  .bar-row.worst .num { color: #d81b60; font-weight: 700; }
+  .speed-track { width: 130px; height: 10px; background: #f0edfb; border-radius: 5px; overflow: hidden; }
+  .speed-fill { height: 100%; background: #1da35c; border-radius: 5px; }
+  .speed-fill.slow { background: #e08a00; }
+  .worst-tag { display: inline-block; background: #e5484d; color: #fff; border-radius: 999px; font-size: 10px; padding: 1px 7px; margin-left: 5px; vertical-align: 1px; }
+  .special-card { background: linear-gradient(135deg, #f3efff, #eef6ff); border: 2px solid #b9a7f9; }
+  .special-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .special-title { font-size: 19px; font-weight: 700; }
+  .special-desc { color: #666; font-size: 13px; margin-top: 4px; }
+  .special-controls { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .special-controls select { font-size: 15px; padding: 9px 10px; border: 1px solid #b9a7f9; border-radius: 10px; background: #fff; }
+  #btn-log-ai-generate { font-size: 17px; font-weight: 700; padding: 12px 26px; border-radius: 999px;
+    background: linear-gradient(135deg, #6c4cf1, #8b5cf6); color: #fff; border: none; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(108,76,241,.35); }
+  #btn-log-ai-generate:hover { filter: brightness(1.08); }
+  #btn-log-ai-generate:disabled { opacity: .6; cursor: default; }
+  .ai-box { background: #faf9ff; border: 1px solid #e3def8; border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.8; white-space: pre-wrap; margin-top: 12px; display: none; }
+  .ai-box.error { background: #fff5f5; border-color: #f3c2c2; color: #a33; }
+  .modal-mask { position: fixed; inset: 0; background: rgba(30,25,60,.45); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .modal { background: #fff; border-radius: 20px; padding: 32px 40px; text-align: center; width: 420px; max-width: 92vw; max-height: 90vh; overflow-y: auto; }
+  .modal h2 { font-size: 18px; margin-bottom: 14px; }
+  .big-wpm { font-size: 64px; font-weight: 800; color: #5b3df0; line-height: 1; }
+  .big-wpm small { font-size: 18px; color: #aaa; font-weight: 400; }
+  .badge { display: inline-block; background: #efeaff; color: #5b3df0; border-radius: 999px; padding: 4px 16px; font-size: 14px; font-weight: 600; margin: 12px 0 18px; }
+  .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+  .result-grid .label { font-size: 12px; color: #999; }
+  .result-grid .value { font-size: 20px; font-weight: 700; }
+  .form-row { margin-bottom: 14px; text-align: left; }
+  .form-row label { display: block; font-size: 13px; color: #666; margin-bottom: 5px; }
+  .form-row input, .form-row textarea { width: 100%; border: 1px solid #ddd; border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit; }
+  .form-row textarea { min-height: 110px; resize: vertical; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; font-size: 14px; padding: 6px 0; }
+  .log-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .log-card { background: #faf9ff; border-radius: 12px; padding: 12px; text-align: center; }
+  .log-card .label { font-size: 12px; color: #999; margin-bottom: 4px; }
+  .log-card .value { font-size: 22px; font-weight: 700; color: #5b3df0; }
+  .log-cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+  .log-col { border: 1px solid #eeeafc; border-radius: 12px; padding: 12px 14px; }
+  .log-col h3 { font-size: 14px; color: #333; margin-bottom: 8px; }
+  .chip { display: inline-block; background: #efeaff; color: #5b3df0; border-radius: 999px;
+    padding: 3px 11px; font-size: 13px; margin: 0 5px 6px 0; }
+  .chip b { color: #d81b60; }
+  .chip.fast { background: #e6f6ee; color: #137a45; }
+  .chip.fast b { color: #137a45; }
+  .log-item { border-bottom: 1px solid #f0f0f5; padding: 10px 6px; font-size: 13px; color: #555;
+    cursor: pointer; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-radius: 8px; }
+  .log-item:hover { background: #faf9ff; }
+  .log-item .view { color: #5b3df0; font-weight: 600; }
+  .history-item { display: flex; justify-content: space-between; font-size: 13px; padding: 7px 4px; border-bottom: 1px solid #f0f0f5; color: #555; }
+  .muted { color: #aaa; font-size: 13px; }
+  .focus-actions { display: none; }
+  body.focus-mode .focus-actions { display: flex; gap: 10px; position: fixed; top: 18px; right: 18px; z-index: 60; }
+  body.focus-mode { padding-top: 28px; }
+  body.focus-mode .wrap { max-width: 1100px; }
+  body.focus-mode .hide-in-focus { display: none !important; }
+  body.focus-mode .stats { grid-template-columns: repeat(2, minmax(160px, 240px)); justify-content: center; }
+  body.focus-mode #typing-box { font-size: 27px; line-height: 1.9; }
+  .gen-text { background: #faf9ff; border: 1px solid #e3def8; border-radius: 12px; padding: 14px 16px; font-family: Georgia, serif; font-size: 15px; line-height: 1.7; margin-top: 12px; display: none; }
+</style>
+</head>
+<body>
+<div class="focus-actions">
+  <button class="btn btn-ghost btn-sm" id="btn-pause-focus">⏸ 暂停</button>
+  <button class="btn btn-ghost btn-sm" id="btn-exit-focus">✕ 退出</button>
+</div>
+<div class="wrap">
+  <header class="hide-in-focus">
+    <div>
+      <h1>雅思打字练习</h1>
+      <div class="sub">本地版 · 自由练习（正计时）· 空格和标点照打，但不计入统计</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" id="btn-settings">⚙ 设置</button>
+  </header>
+
+  <div class="card hide-in-focus special-card">
+    <div class="special-head">
+      <div>
+        <div class="special-title">🎯 专项练习</div>
+        <div class="special-desc">根据近期练习数据生成：打得慢（不熟练）的字母权重 65%，易错字母权重 35%；已改善的自动减少训练。</div>
+      </div>
+      <div class="special-controls">
+        <label style="font-size:14px;color:#555;">文本长度
+          <select id="gen-length">
+            <option value="50">短 · 约 50 词</option>
+            <option value="100" selected>中 · 约 100 词</option>
+            <option value="180">长 · 约 180 词</option>
+            <option value="250">超长 · 约 250 词</option>
+          </select>
+        </label>
+        <button id="btn-log-ai-generate">✍ 按近期数据生成专项练习</button>
+      </div>
+    </div>
+    <div id="special-targets" style="margin-top:10px;font-size:13px;color:#666;"></div>
+    <div class="ai-box" id="special-ai-box"></div>
+    <div class="gen-text" id="log-gen-text"></div>
+    <div id="log-gen-actions" style="display:none; margin-top:10px; gap:10px;">
+      <button class="btn btn-primary btn-sm" id="btn-log-gen-load">载入这篇练习</button>
+      <button class="btn btn-ghost btn-sm" id="btn-log-gen-save">存为自定义文本</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="label">当前节奏</div><div class="value"><span id="st-wpm">0</span> <small>WPM</small></div></div>
+    <div class="stat hide-in-focus"><div class="label">已完成 / 总字符</div><div class="value"><span id="st-chars">0/0</span></div></div>
+    <div class="stat hide-in-focus"><div class="label">准确率</div><div class="value"><span id="st-acc">100</span><small>%</small></div></div>
+    <div class="stat"><div class="label">时间</div><div class="value"><span id="st-time">00:00</span></div></div>
+  </div>
+
+  <div class="card hide-in-focus">
+    <div class="progress-row">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="card hide-in-focus">
+    <div class="tabs">
+      <button class="tab active" data-tab="task1">Task 1 图表描述</button>
+      <button class="tab" data-tab="task2">Task 2 议论文</button>
+      <button class="tab" data-tab="custom">自定义文本</button>
+      <button class="tab" id="btn-ai-text">✨ AI 生成文本</button>
+    </div>
+    <div class="grid" id="article-grid"></div>
+  </div>
+
+  <div class="card">
+    <div class="article-title hide-in-focus"><span id="cur-title">请选择一篇文章</span><span id="cur-meta"></span></div>
+    <div id="typing-box" tabindex="0"></div>
+    <div class="hint hide-in-focus">点击正文或「开始输入」后直接打字；打错会标红并前进，可用 Backspace 退回修正。准确率按每个字母/数字第一次输入算，改对也不回升；空格和标点符号不计入准确率与错误统计。5 秒不打字自动暂停，继续打字自动恢复计时。</div>
+  </div>
+
+  <div class="actions hide-in-focus">
+    <button class="btn btn-primary" id="btn-start">开始输入</button>
+    <button class="btn btn-ghost" id="btn-review">复盘</button>
+    <button class="btn btn-ghost" id="btn-reset">重置</button>
+  </div>
+
+  <div class="card hide-in-focus" id="review-card" style="display:none; margin-top:16px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <h2 class="sec" style="margin-bottom:0;">复盘</h2>
+      <button class="btn btn-ghost btn-sm" id="btn-rv-back" style="display:none;">← 返回日志</button>
+    </div>
+    <div class="analysis-note" id="rv-note" style="margin:6px 0 12px;"></div>
+    <div class="review-stats">
+      <div class="stat"><div class="label">最终 WPM</div><div class="value" id="rv-wpm">0</div></div>
+      <div class="stat"><div class="label">准确率</div><div class="value"><span id="rv-acc">100</span><small>%</small></div></div>
+      <div class="stat"><div class="label">总错误数</div><div class="value" id="rv-errors">0</div></div>
+    </div>
+
+    <h2 class="sec">最易出错字母 TOP 8</h2>
+    <table><thead><tr><th>字母</th><th>错误次数</th><th>占全部错误</th></tr></thead><tbody id="rv-top"></tbody></table>
+
+    <h2 class="sec">打得最快的字母 TOP 8</h2>
+    <div class="analysis-note">间隔 = 打这个字母和上一个键之间隔了多久，越小越快。停顿超过 2 秒、退格修正后的不算；至少打过 3 次的字母才排名。</div>
+    <table><thead><tr><th>字母</th><th>速度</th><th>中位间隔</th><th>平均间隔</th><th>打过次数</th><th>打错次数</th></tr></thead><tbody id="rv-fast"></tbody></table>
+
+    <h2 class="sec">打得不熟练的字母 TOP 8（打得慢）</h2>
+    <div class="analysis-note">间隔越大越不熟练。条越长越慢；打错次数也高的，是又慢又容易错的，优先练。</div>
+    <table><thead><tr><th>字母</th><th>速度</th><th>中位间隔</th><th>平均间隔</th><th>打过次数</th><th>打错次数</th></tr></thead><tbody id="rv-slow"></tbody></table>
+
+    <h2 class="sec">键盘错误热力图</h2>
+    <div class="kb" id="rv-kb"></div>
+    <div class="legend">颜色越深 = 这个键打错越多（右上角数字为错误次数）</div>
+
+    <h2 class="sec">本地分析：错在哪只手、哪一行</h2>
+    <div class="analysis-note">只统计字母和数字的错误，空格和标点不计入。百分比 = 占全部错误；每组内条形按本组最多的一项缩放，方便看排名。</div>
+    <div class="bars" id="rv-bars"></div>
+    <div id="rv-patterns" style="font-size:14px; line-height:1.9; margin-bottom:14px;"></div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-primary btn-sm" id="btn-ai-analysis">🤖 AI 分析（DeepSeek）</button>
+      <button class="btn btn-ghost btn-sm" id="btn-ai-generate">✍ 按高频错字母 AI 生成练习</button>
+    </div>
+    <div class="ai-box" id="ai-box"></div>
+    <div class="gen-text" id="gen-text"></div>
+    <div id="gen-actions" style="display:none; margin-top:10px; gap:10px;">
+      <button class="btn btn-primary btn-sm" id="btn-gen-load">载入这篇练习</button>
+      <button class="btn btn-ghost btn-sm" id="btn-gen-save">存为自定义文本</button>
+    </div>
+  </div>
+
+  <div class="card hide-in-focus" id="log-card" style="margin-top:16px;">
+    <h2 class="sec">练习日志（本地数据库）</h2>
+    <div class="analysis-note">不用手动保存：打满 50 个字母/数字后自动开始存一条记录，之后持续更新同一条，打完自动存为完整记录。保存在这台电脑的浏览器里，最多 200 条；导出 JSON 只是备份，换浏览器或清缓存前导一份。</div>
+    <div id="log-summary"></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+      <button class="btn btn-primary btn-sm" id="btn-log-ai-analysis">🤖 AI 分析累计错误</button>
+      <button class="btn btn-ghost btn-sm" id="btn-log-export">⬇ 导出日志 JSON</button>
+      <button class="btn btn-ghost btn-sm" id="btn-log-import">⬆ 导入日志</button>
+      <input type="file" id="log-import-file" accept=".json,application/json" style="display:none;">
+      <button class="btn btn-ghost btn-sm" id="btn-log-clear" style="color:#c0392b; border-color:#f0c4c4;">🗑 清空日志</button>
+    </div>
+    <div class="ai-box" id="log-ai-box"></div>
+    <h2 class="sec" style="margin-top:18px;">最近记录</h2>
+    <div id="history-list"><div class="muted">暂无记录，完成一篇练习后会自动存到这里。</div></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="result-mask">
+  <div class="modal">
+    <h2>本次练习结果</h2>
+    <div class="big-wpm"><span id="rs-wpm">0</span> <small>WPM</small></div>
+    <div class="badge" id="rs-grade">—</div>
+    <div class="result-grid">
+      <div><div class="label">准确率</div><div class="value" id="rs-acc">—</div></div>
+      <div><div class="label">错误次数</div><div class="value" id="rs-errors">—</div></div>
+      <div><div class="label">用时</div><div class="value" id="rs-time">—</div></div>
+    </div>
+    <div style="display:flex; gap:12px; justify-content:center;">
+      <button class="btn btn-primary" id="btn-rs-review">查看复盘</button>
+      <button class="btn btn-ghost" id="btn-rs-again">再练一次</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="custom-mask">
+  <div class="modal" style="text-align:left; width:560px;">
+    <h2 style="text-align:center;">添加自定义文本</h2>
+    <div class="form-row"><label>标题</label><input id="custom-title" placeholder="例如：我的作文段落"></div>
+    <div class="form-row"><label>正文（英文，建议 80–400 词）</label><textarea id="custom-body" placeholder="Paste or type your English text here..."></textarea></div>
+    <div style="display:flex; gap:12px; justify-content:center;">
+      <button class="btn btn-primary" id="btn-custom-save">保存</button>
+      <button class="btn btn-ghost" id="btn-custom-cancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="aitext-mask">
+  <div class="modal" style="text-align:left; width:560px;">
+    <h2 style="text-align:center;">AI 生成文本</h2>
+    <div class="form-row"><label>想练什么主题（中文或英文都行，留空则随机）</label><input id="aitext-topic" placeholder="例如：校园生活 / 环境保护 / my hobbies"></div>
+    <div class="form-row"><label>难度</label>
+      <select id="aitext-level" style="width:100%; padding:10px; border:1px solid #d9d4f5; border-radius:10px; font-size:15px;">
+        <option value="easy" selected>简单（常用词、短句）</option>
+        <option value="medium">中等（少量雅思词汇）</option>
+        <option value="ielts">雅思范文难度</option>
+      </select></div>
+    <div class="form-row"><label>长度</label>
+      <select id="aitext-len" style="width:100%; padding:10px; border:1px solid #d9d4f5; border-radius:10px; font-size:15px;">
+        <option value="70-90" selected>短（约 80 词）</option>
+        <option value="120-150">中（约 130 词）</option>
+        <option value="180-220">长（约 200 词）</option>
+      </select></div>
+    <div class="form-row" id="aitext-preview-row" style="display:none;"><label>生成结果（可修改）</label><textarea id="aitext-body"></textarea></div>
+    <div id="aitext-msg" class="muted" style="text-align:center; margin:8px 0;"></div>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn btn-primary" id="btn-aitext-gen">✨ 生成</button>
+      <button class="btn btn-primary" id="btn-aitext-load" style="display:none;">载入练习</button>
+      <button class="btn btn-ghost" id="btn-aitext-save" style="display:none;">存为自定义文本</button>
+      <button class="btn btn-ghost" id="btn-aitext-cancel">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="settings-mask">
+  <div class="modal" style="text-align:left; width:520px;">
+    <h2 style="text-align:center;">设置</h2>
+    <div class="form-row"><label>DeepSeek API Key（只保存在本机浏览器，不会上传到别处）</label><input id="set-key" type="password" placeholder="sk-..."></div>
+    <div class="form-row"><label>Base URL</label><input id="set-base" placeholder="https://api.deepseek.com"></div>
+    <div class="form-row"><label>模型名</label><input id="set-model" placeholder="deepseek-chat"></div>
+    <div class="switch-row"><span>按键音效</span><input type="checkbox" id="set-sound"></div>
+    <div id="set-test-msg" style="display:none; font-size:13px; line-height:1.7; border-radius:10px; padding:10px 12px; margin-top:12px;"></div>
+    <div style="display:flex; gap:12px; justify-content:center; margin-top:16px; flex-wrap:wrap;">
+      <button class="btn btn-ghost" id="btn-settings-test">🔌 测试连接</button>
+      <button class="btn btn-primary" id="btn-settings-save">保存设置</button>
+      <button class="btn btn-ghost" id="btn-settings-cancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ 默认题库（全部原创） ============ */
+const BANK = {
+task1: [
+{title:"Task 1 · 城市通勤方式变化", text:"The bar chart compares how residents of a medium-sized city travelled to work in 2005 and 2025. Overall, the car remained the most popular means of transport in both years, although its share fell noticeably, while cycling and working from home became far more common. In 2005, just over half of commuters drove to work, at 52 percent. By 2025 this figure had dropped to 38 percent, a decline of fourteen percentage points. Bus use also decreased slightly, from 21 percent to 17 percent, and the proportion travelling by train stayed broadly stable at around 12 percent. In contrast, the percentage of people cycling to work almost tripled, rising from 6 percent to 16 percent, which may reflect the expansion of protected cycle lanes during this period. The most dramatic change, however, was the growth of home working. In 2005 only 3 percent of employees worked from home, whereas by 2025 the figure had reached 14 percent. Walking, meanwhile, accounted for a small and fairly constant share of journeys in both years."},
+{title:"Task 1 · 四国可再生能源占比", text:"The table shows the proportion of electricity generated from renewable sources in four countries in 2010, 2015 and 2020. Overall, every country increased its share of renewable electricity over the decade, but the scale of growth differed considerably. In 2010, Germany led the group with 17 percent, followed by Spain at 15 percent, while the United Kingdom and Australia generated only 7 and 9 percent respectively. By 2015, Spain had overtaken Germany, reaching 24 percent compared with 21 percent, largely because of rapid growth in solar power. The United Kingdom also made steady progress, climbing to 16 percent, whereas Australia improved more slowly to 12 percent. By 2020, Spain remained in first place at 31 percent, narrowly ahead of Germany on 29 percent. The United Kingdom reached 26 percent, having almost quadrupled its 2010 figure, while Australia, despite doubling its share to 18 percent, remained in last place. In summary, renewable energy became a major source of electricity in all four countries, with southern European nations maintaining a clear advantage."},
+{title:"Task 1 · 图书馆借阅量趋势", text:"The line graph illustrates how many books were borrowed from a public library each month between January and December last year. Overall, borrowing was highest in the summer months and lowest in winter, with a clear peak in August. In January, approximately 4,200 books were borrowed. The figure rose gradually through the spring, reaching about 5,500 in April, before climbing more sharply in June and July. Borrowing peaked in August at roughly 7,800 books, probably because children were on school holiday and families had more free time. After August, the number fell steadily during the autumn. By October it had dropped to around 5,000, and it continued to decline to a low of about 3,900 in December, slightly below the January figure. Interestingly, there was a small rise in September, when the new school term began, but this increase was temporary. In conclusion, library borrowing followed a clear seasonal pattern, with demand in midsummer almost twice as high as in midwinter."},
+{title:"Task 1 · 咖啡制作流程", text:"The diagram shows how coffee beans are processed before they reach consumers. Overall, the process consists of several main stages, beginning with harvesting and ending with packaging and distribution. First, ripe coffee cherries are picked by hand from the trees, usually during the harvest season. The cherries are then sorted so that unripe or damaged fruit can be removed. Next, the outer skin and pulp are stripped away by machine, leaving the green coffee beans inside. After this, the beans are washed thoroughly and spread out in the sun to dry for several days. Once they are completely dry, the beans are roasted at a high temperature, which gives coffee its characteristic colour and flavour. The longer the beans are roasted, the darker and stronger the coffee becomes. Finally, the roasted beans are cooled, checked for quality, and sealed in bags. These bags are then transported to shops and cafes, where the beans are ground and brewed for customers."},
+{title:"Task 1 · 家庭支出构成", text:"The two pie charts compare how an average household spent its income in 2000 and 2020. Overall, housing was the largest expense in both years, while spending on food fell as a proportion of the total and spending on leisure rose. In 2000, housing accounted for 28 percent of household spending, followed by food at 24 percent and transport at 18 percent. Leisure activities made up only 10 percent, and the remaining fifth was divided between clothing, health care and other items. By 2020, the share spent on housing had grown to 34 percent, reflecting higher rents and house prices. In contrast, food accounted for just 17 percent, seven points less than in 2000. Transport spending remained almost unchanged at 17 percent. The most notable increase, apart from housing, was in leisure, which rose to 16 percent as families spent more on holidays, streaming services and eating out. Clothing, meanwhile, fell from 8 percent to 5 percent of the total."},
+{title:"Task 1 · 大学毕业生就业去向", text:"The bar chart shows what graduates from one university did in the year after finishing their degrees in 2015 and 2023. Overall, full-time employment remained the most common destination, although further study and self-employment both became more popular. In 2015, 62 percent of graduates were in full-time work, compared with 54 percent in 2023. Part-time employment stayed fairly stable, at around 9 percent in both years. The proportion continuing to postgraduate study rose from 14 percent to 19 percent, suggesting that more students felt a second degree would improve their career prospects. Self-employment also grew, doubling from 4 percent to 8 percent, possibly because digital platforms made it easier to start a small business. Unemployment, encouragingly, fell slightly from 7 percent to 5 percent. The remaining graduates were either travelling, caring for family members, or doing voluntary work. In summary, although most graduates still moved straight into full-time jobs, the paths taken after university became noticeably more varied over the period."}
+],
+task2: [
+{title:"Task 2 · 远程办公的利弊", text:"In recent years, working from home has become normal for millions of employees. While this change brings clear benefits, I believe it also creates problems that employers and workers need to manage carefully. On the one hand, remote work saves time and money. Employees no longer spend an hour or more commuting each day, and they can use that time to exercise, rest, or be with their families. Companies also benefit because they need less office space, and they can hire talented people who live far away. In addition, fewer journeys to work means less traffic and lower carbon emissions. On the other hand, working at home can be lonely and distracting. Many people miss casual conversations with colleagues, and new employees find it harder to learn from experienced staff. It is also difficult to switch off when the office is in the living room, so some people end up working longer hours than before. In conclusion, remote work is a positive development overall, but it works best when employees can combine days at home with regular time in the office."},
+{title:"Task 2 · 城市绿地的重要性", text:"As cities grow larger and more crowded, some people argue that every piece of land should be used for housing and offices. I strongly disagree, because green spaces are essential for both health and the environment. Firstly, parks give city residents somewhere to relax and exercise. In dense neighbourhoods, many families live in small flats without gardens, so a local park may be their only chance to enjoy fresh air. Regular contact with nature has been shown to reduce stress and improve mental health, especially for children and elderly people. Secondly, green areas help to protect the urban environment. Trees absorb carbon dioxide, provide shade in hot summers, and reduce the risk of flooding by soaking up rainwater. They also support birds and insects that would otherwise disappear from the city. Admittedly, land in city centres is expensive, and building homes is important. However, a city without parks quickly becomes an unpleasant place to live, and people will eventually move away. In conclusion, protecting green space is not a luxury but a necessary investment in the future of our cities."},
+{title:"Task 2 · 孩子是否应学乐器", text:"Some parents insist that their children learn a musical instrument, while others see it as an unnecessary expense. In my opinion, learning an instrument is valuable for most children, provided they are not forced to continue against their will. There are several benefits. Playing music develops concentration and memory, because children must read notes, listen carefully, and coordinate both hands at the same time. It also teaches patience, since real progress only comes after months of regular practice. Furthermore, performing in front of others can build confidence, and playing in a school orchestra helps children make friends and learn teamwork. However, instruments and lessons can be expensive, and not every family can afford them. There is also a risk that parents push children too hard, turning music into a source of stress rather than pleasure. A child who hates every lesson is unlikely to gain much from it. In conclusion, schools and parents should encourage children to try an instrument, but the final choice should respect the child's own interests and the family's budget."},
+{title:"Task 2 · 科技与人际关系", text:"It is often said that modern technology is damaging face-to-face communication. Although phones and social media can certainly cause problems, I believe they have also made it easier for people to stay connected. On the negative side, many people now check their phones constantly, even during meals with family or friends. This habit can make conversations shallow and leave others feeling ignored. Social media can also encourage people to compare their lives with others, which may lead to anxiety and low self-esteem, particularly among teenagers. Nevertheless, technology has clear social benefits. Video calls allow grandparents to see grandchildren who live in another country, and messaging apps help old friends stay in touch despite busy lives. For people who are shy, writing a message can be easier than speaking in person, so online communication may actually widen their social circle. In conclusion, technology itself is neither good nor bad for relationships. What matters is how we use it, and whether we still make time for real conversations with the people around us."},
+{title:"Task 2 · 免费公共交通", text:"Some cities have made buses and trams free for all passengers. I believe this is a positive step, although it is not a complete solution to urban transport problems. The main advantage is that free public transport encourages people to leave their cars at home. This reduces traffic congestion, improves air quality, and makes streets safer for pedestrians and cyclists. It also helps poorer residents, for whom daily fares can be a significant expense, to reach jobs, schools and hospitals. In addition, boarding becomes faster because drivers no longer need to sell tickets. However, running a transport network is expensive, and the money must come from somewhere, usually higher taxes. If services become overcrowded or unreliable because funding is insufficient, passengers may return to their cars. Free travel also does little for people who live in areas with few bus routes. In conclusion, making public transport free can bring real benefits to a city, but it must be combined with frequent, reliable services and sensible funding if it is to succeed in the long term."},
+{title:"Task 2 · 大学教育的价值", text:"With tuition fees rising in many countries, some young people question whether a university degree is still worth the cost. In my view, higher education remains valuable, but it is not the only route to a successful career. A degree still opens doors. Many professions, such as medicine, law and engineering, require formal qualifications, and employers often use degrees to filter large numbers of applicants. University also develops skills that are useful in any job, including critical thinking, research, and the ability to write clearly. Beyond work, students meet people from different backgrounds and become more independent. On the other hand, degrees are expensive, and some graduates struggle to find jobs related to their studies while carrying large debts. Skilled trades such as plumbing or electrical work can offer good incomes without years of study, and apprenticeships allow young people to earn while they learn. In conclusion, university is a worthwhile investment for students with clear goals, but society should respect practical training just as much, so that everyone can choose the path that suits them best."}
+]
+};
+
+/* ============ 状态与存储 ============ */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+};
+let settings = Object.assign({key:"", base:"https://api.deepseek.com", model:"deepseek-chat", sound:false}, store.get("typing-settings", {}));
+let customTexts = store.get("typing-custom", []);
+let history = store.get("typing-history", []);
+let practiceLog = store.get("typing-log-v1", []);   // 本地日志数据库：每篇一条完整记录
+let sessionLogId = null;  // 本次练习在日志里的记录 id，自动保存时更新同一条，不重复建
+if (!practiceLog.length && history.length) {
+  // 旧版只有简要历史，迁移进来（无错误细节，累计分析只算有细节的记录）
+  practiceLog = history.map((h, i) => ({id: "legacy-" + i, dateText: h.date, title: h.title,
+    wpm: h.wpm, acc: h.acc, sec: h.sec, errors: h.errors, legacy: true}));
+  store.set("typing-log-v1", practiceLog);
+}
+if (!store.get("typing-log-legacy-purged", false)) {
+  // Kai 2026-12-22 要求删掉旧版记录（无错误细节、旧准确率算法），只清一次，新的保留
+  const legacy = practiceLog.filter(r => r.legacy);
+  if (legacy.length) {
+    practiceLog = practiceLog.filter(r => !r.legacy);
+    history = history.filter(h => !legacy.some(r =>
+      r.dateText === h.date && r.title === h.title && r.wpm === h.wpm));
+    store.set("typing-log-v1", practiceLog);
+    store.set("typing-history", history);
+  }
+  store.set("typing-log-legacy-purged", true);
+}
+
+let curTab = "task1";
+let curArticle = null;      // {title, text, source}
+let chars = [];             // 目标字符数组
+let states = [];            // 0未打 1打对 2打错
+let pos = 0;
+let startedAt = null, elapsedBefore = 0, timerId = null, running = false, finished = false, paused = false;
+let lastInputAt = null, autoPaused = false;  // 5 秒不打字自动暂停，打字自动恢复
+let errorEvents = [];       // {target, typed}，只记字母/数字目标的错误
+let attempted = [];         // 每个位置是否已输入过（准确率分母，退格不清除）
+let everWrong = [];         // 每个位置是否曾经打错（改对也不清除，准确率不回升）
+let letterIntervals = {};   // 字母 -> [与上一个键的间隔ms]，只记第一次输入、连续打字时
+let lastKeyAt = null, canMeasure = false;
+let lastStats = null;       // 最近一次复盘统计（供 AI 用）
+let generatedText = "";
+
+function fmtTime(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  return String(Math.floor(sec/60)).padStart(2,"0") + ":" + String(sec%60).padStart(2,"0");
+}
+function elapsedSec() {
+  return elapsedBefore + (running && startedAt ? (Date.now()-startedAt)/1000 : 0);
+}
+function counts() {
+  let ok = 0, bad = 0;
+  for (const s of states) { if (s === 1) ok++; else if (s === 2) bad++; }
+  return {ok, bad, done: ok + bad};
+}
+function wpm() {
+  const {ok} = counts(); const min = elapsedSec()/60;
+  return min > 0.01 ? Math.round((ok/5)/min) : 0;
+}
+function isCounted(ch) { return /[A-Za-z0-9]/.test(ch); }  // 空格和标点符号不计入统计
+function accuracy() {
+  // 按首次输入算：打错过的位置永远算错，Backspace 改对不回升；只统计字母/数字
+  let total = 0, ok = 0;
+  chars.forEach((c, i) => {
+    if (!isCounted(c) || !attempted[i]) return;
+    total++; if (!everWrong[i]) ok++;
+  });
+  return total === 0 ? 100 : Math.round(ok/total*1000)/10;
+}
+
+/* ============ 文章选择 ============ */
+function renderGrid() {
+  const grid = $("article-grid"); grid.innerHTML = "";
+  const list = curTab === "custom" ? customTexts : BANK[curTab];
+  if (curTab === "custom") {
+    const add = document.createElement("button");
+    add.textContent = "＋ 添加一篇";
+    add.style.borderStyle = "dashed"; add.style.color = "#5b3df0"; add.style.fontWeight = "600";
+    add.onclick = () => { $("custom-mask").style.display = "flex"; };
+    grid.appendChild(add);
+    if (!list.length) {
+      const hint = document.createElement("span");
+      hint.className = "muted"; hint.textContent = "还没有自定义文本，点左边添加一篇。";
+      grid.appendChild(hint);
+    }
+  }
+  list.forEach((a, i) => {
+    const b = document.createElement("button");
+    const words = a.text.trim().split(/\s+/).length;
+    b.textContent = (curTab === "custom" ? a.title : (i+1) + ". " + a.title.replace(/^Task \d · /, "")) + "（" + words + " 词）";
+    if (curArticle && curArticle.title === a.title && curArticle.source === curTab) b.classList.add("active");
+    b.onclick = () => loadArticle({title:a.title, text:a.text, source:curTab});
+    if (curTab === "custom") {
+      const del = document.createElement("span");
+      del.className = "del"; del.textContent = "✕"; del.title = "删除";
+      del.onclick = ev => {
+        ev.stopPropagation();
+        if (confirm("删除自定义文本「" + a.title + "」？")) {
+          customTexts.splice(i, 1); store.set("typing-custom", customTexts); renderGrid();
+        }
+      };
+      b.appendChild(del);
+    }
+    grid.appendChild(b);
+  });
+}
+document.querySelectorAll(".tab[data-tab]").forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll(".tab[data-tab]").forEach(x => x.classList.remove("active"));
+    t.classList.add("active"); curTab = t.dataset.tab; renderGrid();
+  };
+});
+
+/* ============ 练习核心 ============ */
+function loadArticle(a) {
+  if (curArticle) saveLogRecord(finished);
+  curArticle = a;
+  chars = a.text.split("");
+  resetPractice(true);
+  $("cur-title").textContent = a.title;
+  $("cur-meta").textContent = a.text.trim().split(/\s+/).length + " 词 · " + chars.length + " 字符";
+  renderGrid();
+}
+function resetPractice(skipSave) {
+  if (!skipSave && curArticle) saveLogRecord(finished);
+  sessionLogId = Date.now() + "-" + Math.random().toString(36).slice(2, 8);
+  states = chars.map(() => 0); pos = 0;
+  attempted = chars.map(() => false); everWrong = chars.map(() => false);
+  letterIntervals = {}; lastKeyAt = null; canMeasure = false;
+  errorEvents = []; startedAt = null; elapsedBefore = 0; running = false; finished = false; paused = false;
+  lastInputAt = null; autoPaused = false;
+  $("btn-pause-focus").textContent = "⏸ 暂停";
+  clearInterval(timerId); timerId = null;
+  $("btn-start").textContent = "开始输入";
+  renderTyping(); updateStats();
+}
+function renderTyping() {
+  const box = $("typing-box"); box.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  chars.forEach((c, i) => {
+    const s = document.createElement("span");
+    s.className = "ch" + (i === pos && !finished ? " current" : "") +
+      (states[i] === 1 ? " correct" : states[i] === 2 ? (c === " " ? " wrong-space" : " wrong") : "");
+    s.textContent = c;
+    frag.appendChild(s);
+  });
+  box.appendChild(frag);
+}
+function updateStats() {
+  if (running && lastInputAt !== null && Date.now() - lastInputAt >= 5000) pauseTimer(true);
+  const {done} = counts();
+  $("st-wpm").textContent = wpm();
+  $("st-chars").textContent = done + "/" + chars.length;
+  $("st-acc").textContent = accuracy();
+  $("st-time").textContent = fmtTime(elapsedSec());
+  $("progress-fill").style.width = (chars.length ? done/chars.length*100 : 0) + "%";
+}
+function startTimer() {
+  if (running || finished) return;
+  running = true; paused = false; autoPaused = false; startedAt = Date.now(); lastInputAt = Date.now();
+  $("btn-start").textContent = "暂停";
+  $("btn-pause-focus").textContent = "⏸ 暂停";
+  clearInterval(timerId);
+  timerId = setInterval(updateStats, 250);
+}
+function pauseTimer(auto) {
+  if (!running) {
+    if (!finished && elapsedBefore > 0) {
+      paused = true; autoPaused = !!auto; $("btn-pause-focus").textContent = "▶ 继续";
+    }
+    return;
+  }
+  elapsedBefore = elapsedSec(); running = false; paused = true; autoPaused = !!auto; startedAt = null;
+  clearInterval(timerId);
+  $("btn-start").textContent = "继续输入";
+  $("btn-pause-focus").textContent = "▶ 继续";
+  saveLogRecord(finished);
+  updateStats();
+}
+let audioCtx = null;
+function clickSound(ok) {
+  if (!settings.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = ok ? 880 : 220; o.type = "sine";
+    g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.08);
+  } catch(e) {}
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && document.body.classList.contains("focus-mode")) { exitFocus(true); return; }
+  if (!curArticle || finished) return;
+  if (document.querySelector(".modal-mask[style*='flex']")) return;
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea") return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (paused) {
+    // 自动暂停：继续打字就恢复计时，这个字照常算；手动暂停必须点「继续」
+    if (autoPaused && (e.key === "Backspace" || e.key.length === 1)) startTimer();
+    else return;
+  }
+  if (e.key === "Backspace") {
+    e.preventDefault();
+    lastInputAt = Date.now();
+    lastKeyAt = performance.now(); canMeasure = false;  // 修正后的间隔不计入速度
+    if (pos > 0) { pos--; states[pos] = 0; renderTyping(); updateStats(); }
+    return;
+  }
+  if (e.key.length !== 1) return;
+  e.preventDefault();
+  if (pos >= chars.length) return;
+  if (!running) startTimer();
+  lastInputAt = Date.now();
+  const target = chars[pos];
+  const now = performance.now();
+  const firstAttempt = !attempted[pos];
+  // 字母速度：第一次输入、连续打字、间隔 30ms~2s 才记（排除停顿和修正）
+  if (firstAttempt && canMeasure && lastKeyAt !== null && /[A-Za-z]/.test(target)) {
+    const interval = now - lastKeyAt;
+    if (interval >= 30 && interval <= 2000) {
+      const k = target.toLowerCase();
+      (letterIntervals[k] = letterIntervals[k] || []).push(interval);
+    }
+  }
+  lastKeyAt = now; canMeasure = firstAttempt;
+  attempted[pos] = true;
+  if (isCounted(target)) {
+    if (e.key === target) {
+      states[pos] = 1; clickSound(true);
+    } else {
+      states[pos] = 2; clickSound(false);
+      everWrong[pos] = true;
+      errorEvents.push({target, typed: e.key});
+    }
+  } else {
+    // 空格/标点：照常标对错方便修正，但不计入准确率和错误统计
+    states[pos] = (e.key === target) ? 1 : 2;
+    clickSound(e.key === target);
+  }
+  pos++;
+  renderTyping(); updateStats();
+  if (pos >= chars.length) finishPractice();
+  else if (attemptedCounted() % 50 === 0) saveLogRecord(false);
+});
+function enterFocus() {
+  document.body.classList.add("focus-mode");
+  const el = document.documentElement;
+  if (el.requestFullscreen && !document.fullscreenElement) {
+    const r = el.requestFullscreen();
+    if (r && r.catch) r.catch(() => {});  // 全屏被拒也没关系，专注模式照样隐藏其他内容
+  }
+  $("typing-box").focus();
+}
+function exitFocus(pause) {
+  if (!document.body.classList.contains("focus-mode")) return;
+  document.body.classList.remove("focus-mode");
+  if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+  if (pause) pauseTimer();
+}
+$("btn-exit-focus").onclick = () => exitFocus(true);
+$("btn-pause-focus").onclick = () => {
+  if (running) { pauseTimer(); }
+  else if (!finished) { startTimer(); $("typing-box").focus(); }
+};
+document.addEventListener("fullscreenchange", () => {
+  // 用户按 Esc 退出全屏时，同步退出专注模式并暂停
+  if (!document.fullscreenElement) exitFocus(true);
+});
+$("typing-box").addEventListener("click", () => { if (!finished && !paused) startTimer(); });
+$("btn-start").onclick = () => {
+  if (running) { pauseTimer(); }
+  else { startTimer(); enterFocus(); }
+};
+$("btn-reset").onclick = () => resetPractice();
+$("btn-review").onclick = () => { pauseTimer(); showReview(); $("review-card").scrollIntoView({behavior:"smooth"}); };
+$("btn-rv-back").onclick = () => { $("log-card").scrollIntoView({behavior:"smooth"}); };
+
+function gradeOf(w) {
+  if (w >= 65) return "🏆 打字高手";
+  if (w >= 50) return "🥇 非常熟练";
+  if (w >= 40) return "🥈 熟练";
+  if (w >= 30) return "🥉 稳步提升";
+  if (w >= 20) return "🌱 入门阶段";
+  return "🐣 继续加油";
+}
+function attemptedCounted() {
+  let n = 0;
+  chars.forEach((c, i) => { if (isCounted(c) && attempted[i]) n++; });
+  return n;
+}
+function saveLogRecord(completed) {
+  if (!curArticle || !sessionLogId) return;
+  // 未打完的：打满 50 个字母/数字才开始自动存，避免误触/试打产生垃圾记录
+  if (!completed && attemptedCounted() < 50) return;
+  const st = computeStats();
+  const existing = practiceLog.find(r => r.id === sessionLogId);
+  const record = {id: sessionLogId,
+    date: existing ? existing.date : new Date().toISOString(),
+    dateText: existing ? existing.dateText : new Date().toLocaleString("zh-CN", {hour12:false}),
+    title: curArticle.title, source: curArticle.source, chars: chars.length,
+    completed: !!completed, done: counts().done,
+    wpm: st.wpm, acc: st.acc, sec: st.sec, errors: st.totalErr,
+    byLetter: st.byLetter, byHand: st.byHand, byRow: st.byRow,
+    pairs: st.pairs.slice(0, 15), adjacent: st.adjacent, caseErr: st.caseErr,
+    letterSpeed: st.letterSpeed};
+  if (existing) practiceLog[practiceLog.indexOf(existing)] = record;
+  else practiceLog.unshift(record);
+  practiceLog = practiceLog.slice(0, 200);
+  store.set("typing-log-v1", practiceLog);
+  renderHistory();
+}
+function finishPractice() {
+  finished = true; pauseTimer(); exitFocus(false);
+  const w = wpm(), acc = accuracy(), sec = elapsedSec();
+  const dateText = new Date().toLocaleString("zh-CN", {hour12:false});
+  history.unshift({date: dateText,
+    title: curArticle.title, wpm: w, acc, sec: Math.round(sec), errors: errorEvents.length});
+  history = history.slice(0, 30); store.set("typing-history", history);
+  saveLogRecord(true);
+  $("rs-wpm").textContent = w;
+  $("rs-grade").textContent = gradeOf(w);
+  $("rs-acc").textContent = acc + "%";
+  $("rs-errors").textContent = errorEvents.length;
+  $("rs-time").textContent = fmtTime(sec);
+  $("result-mask").style.display = "flex";
+  showReview();
+}
+$("btn-rs-review").onclick = () => { $("result-mask").style.display = "none"; $("review-card").scrollIntoView({behavior:"smooth"}); };
+$("btn-rs-again").onclick = () => { $("result-mask").style.display = "none"; resetPractice(); $("typing-box").focus(); };
+
+/* ============ 键盘映射（手 / 行） ============ */
+const ROWS = [["数字行","1234567890-="],["上排（QWERTY行）","qwertyuiop[]\\"],
+              ["中排（ASDF行）","asdfghjkl;'"],["下排（ZXCV行）","zxcvbnm,./"]];
+function handOf(ch) {
+  const c = ch.toLowerCase();
+  if ("qwertasdfgzxcvb12345".includes(c)) return "左手";
+  if ("yuiophjklnm67890".includes(c)) return "右手";
+  if (c === " ") return "空格";
+  return "标点/其他";
+}
+function rowOf(ch) {
+  const c = ch.toLowerCase();
+  for (const [name, keys] of ROWS) if (keys.includes(c)) return name;
+  return c === " " ? "空格" : "其他";
+}
+const KB_COORD = {};
+ROWS.forEach(([name, keys], r) => keys.split("").forEach((k, i) => KB_COORD[k] = [i + r*0.4, r]));
+function isAdjacent(a, b) {
+  const A = KB_COORD[a.toLowerCase()], B = KB_COORD[b.toLowerCase()];
+  if (!A || !B || a.toLowerCase() === b.toLowerCase()) return false;
+  return Math.abs(A[0]-B[0]) <= 1.15 && Math.abs(A[1]-B[1]) <= 1;
+}
+function displayChar(c) { return c === " " ? "␣空格" : escapeHtml(c); }
+
+/* ============ 复盘 ============ */
+function computeStats() {
+  const totalErr = errorEvents.length;
+  const byLetter = {}, byHand = {}, byRow = {}, pairs = {};
+  const rowLetters = {};
+  let adjacent = 0, caseErr = 0;
+  for (const {target, typed} of errorEvents) {
+    const t = target.toLowerCase();
+    byLetter[t] = (byLetter[t] || 0) + 1;
+    const h = handOf(target); byHand[h] = (byHand[h] || 0) + 1;
+    const r = rowOf(target); byRow[r] = (byRow[r] || 0) + 1;
+    (rowLetters[r] = rowLetters[r] || {})[t] = ((rowLetters[r] || {})[t] || 0) + 1;
+    const p = displayChar(target) + " → " + displayChar(typed);
+    pairs[p] = (pairs[p] || 0) + 1;
+    if (isAdjacent(target, typed)) adjacent++;
+    if (target.toLowerCase() === typed.toLowerCase() && target !== typed) caseErr++;
+  }
+  const sortDesc = o => Object.entries(o).sort((a,b) => b[1]-a[1]);
+  const median = arr => { const a = [...arr].sort((x,y) => x-y);
+    return a.length % 2 ? a[(a.length-1)/2] : (a[a.length/2-1] + a[a.length/2]) / 2; };
+  const letterSpeed = Object.entries(letterIntervals)
+    .filter(([, arr]) => arr.length >= 3)
+    .map(([c, arr]) => ({letter: c, count: arr.length,
+      median: Math.round(median(arr)),
+      avg: Math.round(arr.reduce((x,y) => x+y, 0) / arr.length),
+      errors: byLetter[c] || 0}))
+    .sort((a,b) => a.median - b.median);
+  return { totalErr, wpm: wpm(), acc: accuracy(), sec: Math.round(elapsedSec()),
+    byLetter: sortDesc(byLetter), byHand, byRow,
+    byRowSorted: sortDesc(byRow), rowLetters, letterSpeed,
+    pairs: sortDesc(pairs), adjacent, caseErr,
+    title: curArticle ? curArticle.title : "" };
+}
+function barRow(name, n, total, opts) {
+  opts = opts || {};
+  const pct = total ? Math.round(n/total*100) : 0;
+  const width = opts.max ? Math.round(n/opts.max*100) : pct;
+  return '<div class="bar-row' + (opts.worst ? " worst" : "") + '"><div class="name">' + name +
+    (opts.worst ? '<span class="worst-tag">最多</span>' : "") +
+    (opts.keys ? '<span class="keys">' + opts.keys + '</span>' : "") + '</div>' +
+    '<div class="bar-track"><div class="bar-fill' + (opts.worst ? " worst" : "") + '" style="width:' + width + '%"></div></div>' +
+    '<div class="num">' + n + ' 次 · 占 ' + pct + '%</div></div>';
+}
+const ROW_KEYS = {"数字行":"1 2 3 4 5 6 7 8 9 0","上排（QWERTY行）":"Q W E R T Y U I O P",
+  "中排（ASDF行）":"A S D F G H J K L","下排（ZXCV行）":"Z X C V B N M"};
+function topLetters(map, n) {
+  if (!map) return "";
+  return Object.entries(map).sort((a,b) => b[1]-a[1]).slice(0, n || 3)
+    .map(([c, k]) => c.toUpperCase() + "×" + k).join("、");
+}
+function statsFromRecord(r) {
+  const byLetter = r.byLetter || [];
+  const byRow = r.byRow || {}, rowLetters = {};
+  for (const [c, n] of byLetter) {
+    const row = rowOf(c);
+    (rowLetters[row] = rowLetters[row] || {})[c] = n;
+  }
+  return {totalErr: r.errors || 0, wpm: r.wpm || 0, acc: r.acc == null ? 100 : r.acc,
+    sec: r.sec || 0, byLetter, byHand: r.byHand || {}, byRow,
+    byRowSorted: Object.entries(byRow).sort((a, b) => b[1] - a[1]),
+    rowLetters, letterSpeed: r.letterSpeed || [],
+    pairs: r.pairs || [], adjacent: r.adjacent || 0, caseErr: r.caseErr || 0,
+    title: r.title || ""};
+}
+function showReview(statsOverride, note) {
+  const s = statsOverride || computeStats(); lastStats = s;
+  $("review-card").style.display = "block";
+  $("rv-note").textContent = note || "";
+  $("btn-rv-back").style.display = statsOverride ? "" : "none";
+  $("rv-wpm").textContent = s.wpm;
+  $("rv-acc").textContent = s.acc;
+  $("rv-errors").textContent = s.totalErr;
+  const top = s.byLetter.slice(0, 8);
+  $("rv-top").innerHTML = top.length ? top.map(([c, n]) =>
+    "<tr><td><b>" + displayChar(c) + "</b></td><td>" + n + "</td><td>" +
+    (s.totalErr ? Math.round(n/s.totalErr*100) : 0) + "%</td></tr>").join("")
+    : '<tr><td colspan="3" class="muted">还没有错误记录，先打一篇吧。</td></tr>';
+  // 打得最快的字母
+  const fast = s.letterSpeed.slice(0, 8);
+  $("rv-fast").innerHTML = fast.length ? fast.map((x, i) =>
+    "<tr><td><b>" + x.letter.toUpperCase() + "</b>" + (i === 0 ? '<span class="worst-tag" style="background:#1da35c">最快</span>' : "") + "</td>" +
+    '<td><div class="speed-track"><div class="speed-fill" style="width:' +
+      Math.round(fast[0].median / x.median * 100) + '%"></div></div></td>' +
+    "<td>" + x.median + " ms</td><td>" + x.avg + " ms</td><td>" + x.count + "</td><td>" + x.errors + "</td></tr>").join("")
+    : '<tr><td colspan="6" class="muted">数据还不够：连续打一段（每个字母至少打过 3 次）后这里会排名。</td></tr>';
+  // 打得不熟练的字母（最慢）
+  const slow = s.letterSpeed.slice(-8).reverse();
+  $("rv-slow").innerHTML = slow.length ? slow.map((x, i) =>
+    "<tr><td><b>" + x.letter.toUpperCase() + "</b>" + (i === 0 ? '<span class="worst-tag" style="background:#e08a00">最慢</span>' : "") + "</td>" +
+    '<td><div class="speed-track"><div class="speed-fill slow" style="width:' +
+      Math.round(x.median / slow[0].median * 100) + '%"></div></div></td>' +
+    "<td>" + x.median + " ms</td><td>" + (x.avg == null ? "—" : x.avg + " ms") + "</td><td>" + x.count + "</td><td>" + x.errors + "</td></tr>").join("")
+    : '<tr><td colspan="6" class="muted">数据还不够：连续打一段（每个字母至少打过 3 次）后这里会排名。</td></tr>';
+  // 热力图
+  const errMap = Object.fromEntries(s.byLetter);
+  const maxN = Math.max(1, ...Object.values(errMap));
+  const kbRows = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"];
+  $("rv-kb").innerHTML = kbRows.map(row =>
+    '<div class="kb-row">' + row.split("").map(k => {
+      const n = errMap[k] || 0;
+      const bg = n ? "background:rgba(216,27,96," + (0.15 + 0.75*n/maxN).toFixed(2) + ");color:#fff;" : "";
+      return '<div class="key" style="' + bg + '">' + k + (n ? '<span class="cnt">' + n + "</span>" : "") + "</div>";
+    }).join("") + "</div>").join("");
+  // 左右手 / 键盘行：分两组、组内按错误数从多到少、最差一项标红
+  const left = s.byHand["左手"] || 0, right = s.byHand["右手"] || 0;
+  if (s.totalErr) {
+    const worstRow = s.byRowSorted[0];
+    const tieRows = s.byRowSorted.filter(([, n]) => n === worstRow[1]).map(([r]) => r);
+    const handMax = Math.max(left, right, 1);
+    let html = '<div class="summary-cards">' +
+      '<div class="summary-card"><div class="label">出错最多的键盘行</div><div class="value">' + tieRows.join('、') + '</div>' +
+      '<div class="detail">' + worstRow[1] + ' 次 · 占全部错误 ' + Math.round(worstRow[1]/s.totalErr*100) + '%</div></div>' +
+      '<div class="summary-card"><div class="label">左右手对比</div><div class="value">' +
+      (left === right ? "左右一样多" : (right > left ? "右手错得多" : "左手错得多")) + '</div>' +
+      '<div class="detail">左 ' + left + ' 次 / 右 ' + right + ' 次' +
+      (left !== right ? "，差 " + Math.abs(right-left) + " 次" : "") + '</div></div></div>';
+    // ① 左右手
+    html += '<div class="analysis-group"><div class="group-title">① 左右手<span>哪只手错得多</span></div>' +
+      barRow("左手", left, s.totalErr, {max: handMax, worst: left > right}) +
+      barRow("右手", right, s.totalErr, {max: handMax, worst: right > left}) + '</div>';
+    // ② 键盘行（全部 4 行，从多到少）
+    const rowMax = Math.max(1, ...s.byRowSorted.map(([, n]) => n));
+    const rowCount = Object.fromEntries(s.byRowSorted);
+    const allRows = Object.keys(ROW_KEYS)
+      .map(r => [r, rowCount[r] || 0]).sort((a, b) => b[1] - a[1]);
+    html += '<div class="analysis-group"><div class="group-title">② 键盘行<span>从错得最多排到最少，名字下面是这一行的键</span></div>' +
+      allRows.map(([r, n]) => barRow(r, n, s.totalErr,
+        {max: rowMax, worst: n === rowMax && n > 0,
+         keys: ROW_KEYS[r] + (s.rowLetters[r] ? "　·　主要错在 " + topLetters(s.rowLetters[r]) : "")})).join("") + '</div>';
+    $("rv-bars").innerHTML = html;
+  } else {
+    $("rv-bars").innerHTML = '<div class="muted">暂无错误数据。</div>';
+  }
+  // 一句话结论
+  let pat = "";
+  if (s.totalErr) {
+    const wr = s.byRowSorted[0];
+    pat += "👉 <b>位置：</b><b>" + wr[0] + "</b>错得最多（" + wr[1] + " 次），主要错在 " +
+      (topLetters(s.rowLetters[wr[0]]) || "—") + "。<br>";
+    pat += "👉 <b>错法：</b>把目标键打成相邻键 " + s.adjacent + " 次（占 " +
+      Math.round(s.adjacent/s.totalErr*100) + "%）";
+    if (s.caseErr) pat += "；大小写打错 " + s.caseErr + " 次";
+    if (s.pairs.length) pat += "；最常见的是 " + s.pairs.slice(0, 5)
+      .map(([p, n]) => "<b>" + p + "</b> ×" + n).join("、");
+    pat += "。";
+  }
+  $("rv-patterns").innerHTML = pat;
+}
+
+/* ============ DeepSeek AI ============ */
+async function callDeepSeek(messages, cfg) {
+  cfg = cfg || settings;
+  if (!cfg.key) throw new Error("还没填 API Key。请点右上角「设置」，填入你的 DeepSeek API Key 后再试。");
+  const base = (cfg.base || "https://api.deepseek.com").replace(/\/+$/, "");
+  let resp;
+  try {
+    resp = await fetch(base + "/chat/completions", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "Authorization": "Bearer " + cfg.key},
+      body: JSON.stringify(Object.assign({model: cfg.model || "deepseek-chat", messages, temperature: 0.7},
+        cfg.maxTokens ? {max_tokens: cfg.maxTokens} : {}))
+    });
+  } catch(e) {
+    throw new Error("网络请求失败（" + e.message + "）。如果是双击 index.html 打开的，浏览器可能拦截了跨域请求；可改用 README 里的小服务器方式打开，或检查网络/代理后再试。本地统计分析不受影响。");
+  }
+  if (!resp.ok) {
+    let detail = "";
+    try { detail = (await resp.text()).slice(0, 200); } catch(e) {}
+    throw new Error("API 返回错误 HTTP " + resp.status + (detail ? "：" + detail : "") +
+      "。请检查 API Key、Base URL 和模型名是否正确。");
+  }
+  const data = await resp.json();
+  const content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if (!content) throw new Error("API 返回内容为空，请稍后再试。");
+  return content.trim();
+}
+function showAiBox(text, isError, boxId) {
+  const box = $(boxId || "ai-box");
+  box.style.display = "block";
+  box.className = "ai-box" + (isError ? " error" : "");
+  box.textContent = isError ? text : text.replace(/\*\*/g, "").replace(/^#+\s*/gm, "");
+}
+$("btn-ai-analysis").onclick = async () => {
+  if (!lastStats || !lastStats.totalErr) { showAiBox("还没有错误数据：先完成一篇练习（或打一段）再做 AI 分析。", true); return; }
+  const btn = $("btn-ai-analysis"); btn.disabled = true; btn.textContent = "🤖 分析中…";
+  showAiBox("正在请求 DeepSeek 分析…", false);
+  const s = lastStats;
+  const summary = {
+    文章: s.title, WPM: s.wpm, 准确率: s.acc + "%", 用时秒: s.sec,
+    总错误数: s.totalErr,
+    左右手错误: s.byHand,
+    各键盘行错误: s.byRow,
+    高频错字母: s.byLetter.slice(0, 10),
+    常见错法_目标键到实际按键: s.pairs.slice(0, 10),
+    打成相邻键次数: s.adjacent, 大小写错误次数: s.caseErr
+  };
+  try {
+    const text = await callDeepSeek([
+      {role: "system", content: "你是一位打字教练，用最简单的话点评学生的打字错误，像朋友聊天，不要术语堆砌。"},
+      {role: "user", content: "这是我一次打字练习的错误统计（JSON）：\n" + JSON.stringify(summary, null, 2) +
+        "\n只输出三行纯文本，不要 Markdown、不要星号、不要编号标题，总共不超过 150 字：\n问题：一句话说清主要错在哪（左手还是右手、哪个字母/键盘行）。\n原因：一句话猜为什么会这样错。\n练习：一句话给一个最值得做的练习方法。"}
+    ]);
+    showAiBox(text, false);
+  } catch(e) { showAiBox(e.message, true); }
+  btn.disabled = false; btn.textContent = "🤖 AI 分析（DeepSeek）";
+};
+$("btn-ai-generate").onclick = async () => {
+  if (!lastStats || !lastStats.byLetter.length) { showAiBox("还没有高频错字母数据：先完成一篇练习再生成。", true); return; }
+  const letters = lastStats.byLetter.slice(0, 8).map(([c]) => c).filter(c => /[a-z]/.test(c));
+  if (!letters.length) { showAiBox("高频错误里没有字母，暂时无法生成字母针对性练习。", true); return; }
+  const btn = $("btn-ai-generate"); btn.disabled = true; btn.textContent = "✍ 生成中…";
+  showAiBox("正在让 DeepSeek 按错字母（" + letters.join(" ") + "）生成练习文本…", false);
+  try {
+    const text = await callDeepSeek([
+      {role: "system", content: "You write English typing practice passages for IELTS students."},
+      {role: "user", content: "Write ONE short English passage of 70-100 words for typing practice. " +
+        "Keep it easy: mostly simple common words (A2-B1 level) and short sentences, with only a few harder IELTS words mixed in. " +
+        "It must naturally contain many words featuring these letters, which the student often mistypes: " +
+        letters.join(", ") + ". Use normal sentences with commas and full stops. " +
+        "Output ONLY the passage text, no title, no explanation, no markdown."}
+    ]);
+    generatedText = text.replace(/\s+/g, " ").trim();
+    showAiBox("已生成针对错字母 " + letters.join(" ") + " 的练习（" +
+      generatedText.split(/\s+/).length + " 词），可载入练习或存为自定义文本。", false);
+    $("gen-text").style.display = "block";
+    $("gen-text").textContent = generatedText;
+    $("gen-actions").style.display = "flex";
+  } catch(e) { showAiBox(e.message, true); }
+  btn.disabled = false; btn.textContent = "✍ 按高频错字母 AI 生成练习";
+};
+$("btn-gen-load").onclick = () => {
+  if (!generatedText) return;
+  loadArticle({title: "AI 生成练习", text: generatedText, source: "ai"});
+  window.scrollTo({top: 0, behavior: "smooth"}); $("typing-box").focus();
+};
+$("btn-gen-save").onclick = () => {
+  if (!generatedText) return;
+  customTexts.unshift({title: "AI 生成练习 " + new Date().toLocaleDateString("zh-CN"), text: generatedText});
+  store.set("typing-custom", customTexts);
+  showAiBox("已存入「自定义文本」，下次可在文章选择里直接练。", false);
+};
+
+/* ============ 自定义文本 / 设置 / 历史 ============ */
+$("btn-custom-cancel").onclick = () => { $("custom-mask").style.display = "none"; };
+$("btn-custom-save").onclick = () => {
+  const title = $("custom-title").value.trim() || "未命名文本";
+  const body = $("custom-body").value.replace(/\s+/g, " ").trim();
+  if (body.length < 20) { alert("正文太短了，至少输入 20 个字符。"); return; }
+  customTexts.unshift({title, text: body});
+  store.set("typing-custom", customTexts);
+  $("custom-title").value = ""; $("custom-body").value = "";
+  $("custom-mask").style.display = "none";
+  document.querySelector('.tab[data-tab="custom"]').click();
+  loadArticle({title, text: body, source: "custom"});
+};
+/* AI 生成文本（文生文） */
+$("btn-ai-text").onclick = () => { $("aitext-mask").style.display = "flex"; };
+$("btn-aitext-cancel").onclick = () => { $("aitext-mask").style.display = "none"; };
+$("btn-aitext-gen").onclick = async () => {
+  const topic = $("aitext-topic").value.trim();
+  const level = $("aitext-level").value, len = $("aitext-len").value;
+  const levelText = level === "easy"
+    ? "very easy: simple common words (A2-B1 level), short sentences, everyday topic"
+    : level === "medium"
+    ? "moderate: mostly common words with some IELTS vocabulary mixed in"
+    : "IELTS essay style and vocabulary";
+  const btn = $("btn-aitext-gen"); btn.disabled = true; btn.textContent = "✨ 生成中…";
+  $("aitext-msg").textContent = "正在让 DeepSeek 生成…";
+  try {
+    const text = await callDeepSeek([
+      {role: "system", content: "You write English typing practice passages for a Chinese IELTS student."},
+      {role: "user", content: "Write ONE English passage of " + len + " words for typing practice, " + levelText + ". " +
+        (topic ? "Topic: " + topic + ". " : "Pick a simple everyday topic. ") +
+        "Use normal sentences with commas and full stops. Output ONLY the passage text, no title, no explanation, no markdown."}
+    ]);
+    $("aitext-body").value = text.replace(/\s+/g, " ").trim();
+    $("aitext-preview-row").style.display = "block";
+    $("btn-aitext-load").style.display = ""; $("btn-aitext-save").style.display = "";
+    $("aitext-msg").textContent = "生成好了（" + $("aitext-body").value.split(/\s+/).length + " 词），可修改后载入或保存。";
+  } catch(e) { $("aitext-msg").textContent = e.message; }
+  btn.disabled = false; btn.textContent = "✨ 生成";
+};
+$("btn-aitext-load").onclick = () => {
+  const body = $("aitext-body").value.replace(/\s+/g, " ").trim();
+  if (body.length < 20) { alert("文本太短了。"); return; }
+  $("aitext-mask").style.display = "none";
+  loadArticle({title: "AI 生成文本" + ($("aitext-topic").value.trim() ? " · " + $("aitext-topic").value.trim() : ""), text: body, source: "ai"});
+  window.scrollTo({top: 0, behavior: "smooth"}); $("typing-box").focus();
+};
+$("btn-aitext-save").onclick = () => {
+  const body = $("aitext-body").value.replace(/\s+/g, " ").trim();
+  if (body.length < 20) { alert("文本太短了。"); return; }
+  const title = "AI 生成" + ($("aitext-topic").value.trim() ? " · " + $("aitext-topic").value.trim() : "文本") +
+    " " + new Date().toLocaleDateString("zh-CN");
+  customTexts.unshift({title, text: body});
+  store.set("typing-custom", customTexts);
+  $("aitext-msg").textContent = "已存入「自定义文本」。";
+};
+$("btn-settings").onclick = () => {
+  $("set-key").value = settings.key; $("set-base").value = settings.base;
+  $("set-model").value = settings.model; $("set-sound").checked = !!settings.sound;
+  $("set-test-msg").style.display = "none";
+  $("settings-mask").style.display = "flex";
+};
+$("btn-settings-cancel").onclick = () => { $("settings-mask").style.display = "none"; };
+$("btn-settings-save").onclick = () => {
+  settings = {key: $("set-key").value.trim(),
+    base: $("set-base").value.trim() || "https://api.deepseek.com",
+    model: $("set-model").value.trim() || "deepseek-chat",
+    sound: $("set-sound").checked};
+  store.set("typing-settings", settings);
+  $("settings-mask").style.display = "none";
+};
+$("btn-settings-test").onclick = async () => {
+  const cfg = {key: $("set-key").value.trim(),
+    base: $("set-base").value.trim() || "https://api.deepseek.com",
+    model: $("set-model").value.trim() || "deepseek-chat", maxTokens: 1};
+  const msg = $("set-test-msg");
+  const show = (text, ok) => { msg.style.display = "block"; msg.textContent = text;
+    msg.style.background = ok ? "#e6f6ee" : "#fff5f5";
+    msg.style.color = ok ? "#137a45" : "#a33";
+    msg.style.border = "1px solid " + (ok ? "#b7e4c7" : "#f3c2c2"); };
+  if (!cfg.key) { show("✕ 还没填 API Key，填好再测试。", false); return; }
+  const btn = $("btn-settings-test"); btn.disabled = true; btn.textContent = "🔌 测试中…";
+  show("正在连接 " + cfg.base + "（模型 " + cfg.model + "）…", true);
+  const t0 = performance.now();
+  try {
+    await callDeepSeek([{role: "user", content: "ping"}], cfg);
+    const ms = Math.round(performance.now() - t0);
+    const unsaved = cfg.key !== settings.key || cfg.base !== settings.base || cfg.model !== settings.model;
+    show("✓ 连接成功 · 模型 " + cfg.model + " · 耗时 " + ms + " ms" +
+      (unsaved ? "。当前填写还没保存，记得点「保存设置」。" : "。"), true);
+  } catch(e) {
+    show("✕ 连接失败：" + e.message, false);
+  }
+  btn.disabled = false; btn.textContent = "🔌 测试连接";
+};
+function escapeHtml(t) {
+  return String(t == null ? "" : t).replace(/[&<>"']/g,
+    c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function aggregateLog() {
+  const detailed = practiceLog.filter(r => Array.isArray(r.byLetter));
+  const sumInto = (obj, entries) => { for (const [k, n] of entries || []) obj[k] = (obj[k] || 0) + n; };
+  const byLetter = {}, byRow = {}, byHand = {}, pairs = {}, speed = {};
+  let totalErr = 0, adjacent = 0, caseErr = 0;
+  for (const r of detailed) {
+    totalErr += r.errors || 0; adjacent += r.adjacent || 0; caseErr += r.caseErr || 0;
+    sumInto(byLetter, r.byLetter);
+    sumInto(byRow, Object.entries(r.byRow || {}));
+    sumInto(byHand, Object.entries(r.byHand || {}));
+    sumInto(pairs, r.pairs);
+    for (const x of r.letterSpeed || []) {
+      const cur = speed[x.letter] = speed[x.letter] || {letter: x.letter, count: 0, weighted: 0, errors: 0};
+      cur.count += x.count; cur.weighted += x.median * x.count; cur.errors += x.errors || 0;
+    }
+  }
+  const sortDesc = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
+  // 近期加权：最新一次权重 1，往前每隔一次 ×0.7；最近 3 次明显改善的字母再降权
+  const ordered = [...detailed].sort((a, b) =>
+    String(b.date || b.id).localeCompare(String(a.date || a.id)));
+  const wLetter = {}, wRow = {};
+  const wSpeed = {};
+  ordered.forEach((r, i) => {
+    const w = Math.pow(0.7, i);
+    for (const x of r.letterSpeed || []) {
+      const cur = wSpeed[x.letter] = wSpeed[x.letter] || {sum: 0, wsum: 0, count: 0};
+      cur.sum += x.median * w; cur.wsum += w; cur.count += x.count;
+    }
+    for (const [k, n] of r.byLetter || []) wLetter[k] = (wLetter[k] || 0) + n * w;
+    for (const [k, n] of Object.entries(r.byRow || {})) wRow[k] = (wRow[k] || 0) + n * w;
+  });
+  const recent = ordered.slice(0, 3), older = ordered.slice(3);
+  const countIn = (records, c) => records.reduce((sum, r) =>
+    sum + ((r.byLetter || []).find(([k]) => k === c) || [c, 0])[1], 0);
+  const improvedLetters = [];
+  if (older.length) {
+    for (const c of Object.keys(wLetter)) {
+      const rc = countIn(recent, c), oc = countIn(older, c);
+      const recentRate = rc / recent.length, olderRate = oc / older.length;
+      if (oc >= 3 && recentRate <= olderRate * 0.5) {
+        improvedLetters.push([c, rc, oc]);
+        wLetter[c] *= 0.35;  // 已改善：减少训练，不再占针对性练习的名额
+      }
+    }
+  }
+  const round1 = entries => entries.map(([k, n]) => [k, Math.round(n * 10) / 10]);
+  // 专项练习选字：熟练度（打得慢）权重 65% > 错误权重 35%，两者都按近期加权并归一化
+  const speedMedian = {};
+  for (const [c, v] of Object.entries(wSpeed)) if (v.count >= 3) speedMedian[c] = v.sum / v.wsum;
+  const medians = Object.values(speedMedian);
+  const minMed = medians.length ? Math.min(...medians) : 0;
+  const maxMed = medians.length ? Math.max(...medians) : 0;
+  const maxErrScore = Math.max(0, ...Object.values(wLetter));
+  const combinedTargets = [...new Set([...Object.keys(wLetter), ...Object.keys(speedMedian)])]
+    .map(c => {
+      const slowNorm = maxMed > minMed && speedMedian[c] != null
+        ? (speedMedian[c] - minMed) / (maxMed - minMed) : 0;
+      const errNorm = maxErrScore ? (wLetter[c] || 0) / maxErrScore : 0;
+      return {letter: c, score: Math.round((0.65 * slowNorm + 0.35 * errNorm) * 100) / 100,
+        slowNorm: Math.round(slowNorm * 100) / 100, errNorm: Math.round(errNorm * 100) / 100,
+        median: speedMedian[c] != null ? Math.round(speedMedian[c]) : null,
+        errScore: Math.round((wLetter[c] || 0) * 10) / 10};
+    })
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score);
+  const letterSpeed = Object.values(speed).filter(x => x.count >= 3)
+    .map(x => ({letter: x.letter, count: x.count, median: Math.round(x.weighted / x.count), errors: x.errors}))
+    .sort((a, b) => a.median - b.median);
+  const n = practiceLog.length;
+  return {sessions: n, detailedSessions: detailed.length, totalErr, adjacent, caseErr,
+    avgWpm: n ? Math.round(practiceLog.reduce((a, r) => a + (r.wpm || 0), 0) / n) : 0,
+    avgAcc: n ? Math.round(practiceLog.reduce((a, r) => a + (r.acc || 0), 0) / n * 10) / 10 : 0,
+    byLetter: sortDesc(byLetter), byRow: sortDesc(byRow),
+    weightedByLetter: round1(sortDesc(wLetter)),
+    weightedByRow: round1(sortDesc(wRow)), improvedLetters, combinedTargets,
+    byHand, pairs: sortDesc(pairs), letterSpeed};
+}
+function chips(entries, fmt) {
+  return entries.length ? entries.map(fmt).join("") : '<span class="muted">暂无数据</span>';
+}
+function renderHistory() {
+  const agg = aggregateLog();
+  const tg = agg.combinedTargets.slice(0, 8);
+  $("special-targets").innerHTML = tg.length
+    ? "当前专项针对：" + tg.map(x => '<span class="chip">' + x.letter.toUpperCase() +
+      (x.slowNorm >= 0.3 && x.errNorm >= 0.3 ? " 慢+易错" : x.slowNorm >= x.errNorm ? " 慢" : " 易错") +
+      "</span>").join("")
+    : "还没有近期数据：先打完一篇练习，这里会显示专项练习针对的字母。";
+  $("log-summary").innerHTML = !agg.sessions
+    ? '<div class="muted" style="margin-bottom:12px;">还没有日志。打完一篇练习后，这里会汇总你累计最常错的字母和键盘行。</div>'
+    : '<div class="log-cards">' +
+      '<div class="log-card"><div class="label">累计练习</div><div class="value">' + agg.sessions + ' 次</div></div>' +
+      '<div class="log-card"><div class="label">平均 WPM</div><div class="value">' + agg.avgWpm + '</div></div>' +
+      '<div class="log-card"><div class="label">平均准确率</div><div class="value">' + agg.avgAcc + '%</div></div>' +
+      '<div class="log-card"><div class="label">累计错误（有细节记录）</div><div class="value">' + agg.totalErr + '</div></div></div>' +
+      '<div class="log-cols">' +
+      '<div class="log-col"><h3>累计高频错字母 TOP 8（生成练习按近期加权）</h3>' + chips(agg.byLetter.slice(0, 8),
+        ([c, n]) => '<span class="chip">' + escapeHtml(c.toUpperCase()) + ' <b>×' + n + '</b></span>') + '</div>' +
+      '<div class="log-col"><h3>累计打得最快的字母 TOP 8</h3>' + chips(agg.letterSpeed.slice(0, 8),
+        x => '<span class="chip fast">' + x.letter.toUpperCase() + ' <b>' + x.median + ' ms</b></span>') + '</div>' +
+      '<div class="log-col"><h3>累计打得不熟练的字母 TOP 8（打得慢）</h3>' + chips(agg.letterSpeed.slice(-8).reverse(),
+        x => '<span class="chip">' + x.letter.toUpperCase() + ' <b>' + x.median + ' ms</b></span>') + '</div>' +
+      '<div class="log-col"><h3>近期加权高频错字母 TOP 8</h3>' + chips(agg.weightedByLetter.slice(0, 8),
+        ([c, n]) => '<span class="chip">' + escapeHtml(c.toUpperCase()) + ' <b>' + n + '</b></span>') +
+        (agg.improvedLetters.length ? '<div style="font-size:13px;color:#888;margin-top:4px;">已改善、减少训练：' +
+          agg.improvedLetters.map(([c]) => c.toUpperCase()).join("、") + "</div>" : "") + '</div>' +
+      '<div class="log-col"><h3>累计出错最多的键盘行 / 位置</h3>' + chips(agg.byRow.slice(0, 4),
+        ([r, n]) => '<span class="chip">' + escapeHtml(r) + ' <b>×' + n + '</b></span>') +
+        (agg.pairs.length ? '<div style="font-size:13px;color:#888;margin-top:4px;">最常见错法：' +
+          agg.pairs.slice(0, 4).map(([p, n]) => "<b>" + escapeHtml(p) + "</b> ×" + n).join("、") + "</div>" : "") +
+      '</div></div>';
+  const el = $("history-list");
+  if (!practiceLog.length) { el.innerHTML = '<div class="muted">暂无记录，完成一篇练习后会自动存到这里。</div>'; return; }
+  el.innerHTML = practiceLog.slice(0, 15).map(r =>
+    '<div class="log-item" data-log-id="' + escapeHtml(r.id) + '" title="点击查看详情"><span>' +
+    escapeHtml(r.dateText || r.date || "") + " · " + escapeHtml(r.title) +
+    (r.completed === false ? "（未打完）" : "") + '</span><span><b style="color:#5b3df0">' + escapeHtml(r.wpm) +
+    " WPM</b> · 准确率 " + escapeHtml(r.acc) + "% · 错误 " + escapeHtml(r.errors || 0) + " · " + fmtTime(r.sec || 0) +
+    '　<span class="view">查看详情 ›</span></span></div>').join("");
+}
+$("history-list").addEventListener("click", e => {
+  const item = e.target.closest ? e.target.closest("[data-log-id]") : null;
+  if (!item) return;
+  const r = practiceLog.find(x => String(x.id) === item.getAttribute("data-log-id"));
+  if (!r) return;
+  const note = "记录详情：" + (r.dateText || r.date || "") + " · " + (r.title || "") +
+    (r.completed === false ? "（未打完，打了 " + (r.done || 0) + "/" + (r.chars || "?") + " 字符）" : "") +
+    (r.legacy ? "（旧版记录，没有存错误细节，下面只有基本数据）" : "");
+  showReview(statsFromRecord(r), note);
+  $("review-card").scrollIntoView({behavior: "smooth"});
+});
+/* 日志：AI 累计分析 / 按累计高频错误生成练习 / 导出导入清空 */
+$("btn-log-ai-analysis").onclick = async () => {
+  const agg = aggregateLog();
+  if (!agg.detailedSessions || !agg.totalErr) {
+    showAiBox("日志里还没有带错误细节的记录：先打完一篇练习，记录会自动存进来。", true, "log-ai-box"); return; }
+  const btn = $("btn-log-ai-analysis"); btn.disabled = true; btn.textContent = "🤖 分析中…";
+  showAiBox("正在让 DeepSeek 分析你累计 " + agg.detailedSessions + " 次练习的错误…", false, "log-ai-box");
+  const summary = {累计练习次数: agg.detailedSessions, 累计错误: agg.totalErr,
+    平均WPM: agg.avgWpm, 平均准确率: agg.avgAcc + "%",
+    高频错字母: agg.byLetter.slice(0, 10),
+    近期加权高频错字母: agg.weightedByLetter.slice(0, 10),
+    已改善的字母_最近3次错误率降一半以上: agg.improvedLetters,
+    各键盘行错误: Object.fromEntries(agg.byRow), 左右手错误: agg.byHand,
+    常见错法: agg.pairs.slice(0, 10), 打成相邻键次数: agg.adjacent, 大小写错误次数: agg.caseErr,
+    打得最快的字母: agg.letterSpeed.slice(0, 8),
+    打得不熟练的字母_最慢: agg.letterSpeed.slice(-8).reverse()};
+  try {
+    const text = await callDeepSeek([
+      {role: "system", content: "你是一位打字教练，用最简单的话点评学生长期累积的打字错误，像朋友聊天，不要术语堆砌。"},
+      {role: "user", content: "这是我多次打字练习累计的错误统计（JSON）：\n" + JSON.stringify(summary, null, 2) +
+        "\n只输出三行纯文本，不要 Markdown、不要星号、不要编号标题，总共不超过 150 字：\n问题：一句话说清长期主要错在哪（键盘行/字母）。\n原因：一句话猜为什么会这样错。\n练习：一句话给一个最值得做的练习方法。"}
+    ]);
+    showAiBox(text, false, "log-ai-box");
+  } catch(e) { showAiBox(e.message, true, "log-ai-box"); }
+  btn.disabled = false; btn.textContent = "🤖 AI 分析累计错误";
+};
+$("btn-log-ai-generate").onclick = async () => {
+  const agg = aggregateLog();
+  const targets = agg.combinedTargets.slice(0, 8).filter(x => /[a-z]/.test(x.letter));
+  const letters = targets.map(x => x.letter);
+  const improved = agg.improvedLetters.map(([c]) => c).filter(c => /[a-z]/.test(c));
+  if (!letters.length) {
+    showAiBox("还没有近期数据：先打完一篇练习，记录会自动存进来，再生成专项练习。", true, "special-ai-box"); return; }
+  const weakRow = agg.weightedByRow[0] ? agg.weightedByRow[0][0] : "";
+  const targetWords = parseInt($("gen-length").value, 10) || 100;
+  const lowWords = Math.round(targetWords * 0.85), highWords = Math.round(targetWords * 1.15);
+  const describe = x => x.letter.toUpperCase() +
+    (x.slowNorm >= 0.3 && x.errNorm >= 0.3 ? "(慢+易错)" : x.slowNorm >= x.errNorm ? "(慢)" : "(易错)");
+  const btn = $("btn-log-ai-generate"); btn.disabled = true; btn.textContent = "✍ 生成中…";
+  showAiBox("正在按近期数据生成专项练习（约 " + targetWords + " 词）：针对 " +
+    targets.map(describe).join(" ") + "，熟练度权重 65%、错误权重 35%" +
+    (improved.length ? "；已改善、减少训练：" + improved.join(" ") : "") + "…", false, "special-ai-box");
+  try {
+    const slowList = targets.filter(x => x.slowNorm >= 0.3)
+      .map(x => x.letter + (x.median ? " (" + x.median + " ms)" : "")).join(", ");
+    const errList = targets.filter(x => x.errNorm >= 0.3).map(x => x.letter).join(", ");
+    const text = await callDeepSeek([
+      {role: "system", content: "You write English typing practice passages for IELTS students."},
+      {role: "user", content: "Write ONE English passage of " + lowWords + "-" + highWords + " words for typing practice. " +
+        "Keep it easy: mostly simple common words (A2-B1 level) and short sentences, with only a few harder IELTS words mixed in. " +
+        "MAIN focus (proficiency, about 65% of the targeting): the student types these letters SLOWLY in recent sessions, so include MANY common words containing them: " +
+        (slowList || letters.join(", ")) + ". " +
+        (errList ? "SECONDARY focus (errors, about 35%): these letters are often mistyped recently, include words containing them too, but less heavily: " + errList + ". " : "") +
+        (improved.length ? "These letters have improved recently, so do NOT focus on them; include them only lightly: " + improved.join(", ") + ". " : "") +
+        (weakRow ? "The most error-prone keyboard row recently is " + weakRow + " (keys: " + (ROW_KEYS[weakRow] || "") + "). " : "") +
+        "Use normal sentences with commas and full stops. Output ONLY the passage text, no title, no explanation, no markdown."}
+    ]);
+    generatedText = text.replace(/\s+/g, " ").trim();
+    showAiBox("已生成专项练习（" + generatedText.split(/\s+/).length +
+      " 词，针对 " + targets.map(describe).join(" ") +
+      (improved.length ? "；已改善减少训练：" + improved.join(" ") : "") +
+      "），可载入练习或存为自定义文本。", false, "special-ai-box");
+    $("log-gen-text").style.display = "block";
+    $("log-gen-text").textContent = generatedText;
+    $("log-gen-actions").style.display = "flex";
+  } catch(e) { showAiBox(e.message, true, "special-ai-box"); }
+  btn.disabled = false; btn.textContent = "✍ 按近期数据生成专项练习";
+};
+$("btn-log-gen-load").onclick = () => {
+  if (!generatedText) return;
+  loadArticle({title: "AI 专项练习（近期数据）", text: generatedText, source: "ai"});
+  window.scrollTo({top: 0, behavior: "smooth"}); $("typing-box").focus();
+};
+$("btn-log-gen-save").onclick = () => {
+  if (!generatedText) return;
+  customTexts.unshift({title: "AI 累计错误练习 " + new Date().toLocaleDateString("zh-CN"), text: generatedText});
+  store.set("typing-custom", customTexts);
+  showAiBox("已存入「自定义文本」，下次可在文章选择里直接练。", false, "log-ai-box");
+};
+$("btn-log-export").onclick = () => {
+  const blob = new Blob([JSON.stringify({exportedAt: new Date().toISOString(), log: practiceLog}, null, 2)],
+    {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "typing-log-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click(); URL.revokeObjectURL(a.href);
+};
+$("btn-log-import").onclick = () => $("log-import-file").click();
+$("log-import-file").addEventListener("change", e => {
+  const file = e.target.files[0]; if (!file) return;
+  file.text().then(t => {
+    const data = JSON.parse(t);
+    const incoming = Array.isArray(data) ? data : data.log;
+    if (!Array.isArray(incoming)) throw new Error("文件格式不对");
+    const ids = new Set(practiceLog.map(r => String(r.id)));
+    let added = 0;
+    for (const r of incoming) {
+      if (r && r.id != null && !ids.has(String(r.id))) { practiceLog.push(r); added++; }
+    }
+    practiceLog.sort((a, b) => String(b.date || b.id).localeCompare(String(a.date || a.id)));
+    practiceLog = practiceLog.slice(0, 200);
+    store.set("typing-log-v1", practiceLog); renderHistory();
+    showAiBox("导入完成：新增 " + added + " 条，日志现在共 " + practiceLog.length + " 条。", false, "log-ai-box");
+  }).catch(err => showAiBox("导入失败：" + err.message, true, "log-ai-box"));
+  e.target.value = "";
+});
+$("btn-log-clear").onclick = () => {
+  if (!practiceLog.length) { showAiBox("日志已经是空的。", false, "log-ai-box"); return; }
+  if (!confirm("确定清空全部 " + practiceLog.length + " 条练习日志？建议先导出 JSON 备份。")) return;
+  practiceLog = []; history = [];
+  store.set("typing-log-v1", practiceLog); store.set("typing-history", history);
+  renderHistory();
+  showAiBox("日志已清空。", false, "log-ai-box");
+};
+
+/* ============ 初始化 ============ */
+renderGrid();
+loadArticle({title: BANK.task1[0].title, text: BANK.task1[0].text, source: "task1"});
+renderHistory();
+</script>
+</body>
+</html>
